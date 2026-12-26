@@ -4,6 +4,8 @@ A 2D Wavelet-Wavefield Language Model Architecture.
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-yellow.svg)](LICENSE)
 
+> **Architecture Paper:** Read the full mathematical specification and first-principles derivation in **[docs/PAPER.md](docs/PAPER.md)**.
+
 ## Architecture Overview
 
 Modulator models language directly in a continuous multi-resolution wavefield rather than as unstructured discrete vectors:
@@ -54,6 +56,8 @@ Modulator/
 │   ├── inference.py              # Elastic truncation CLI inference
 │   ├── train_125m.py             # Two-stage KL self-distillation training script
 │   └── export_wavefield.py       # Export learned token wavefunctions & 3D wave surfaces
+├── docs/
+│   └── PAPER.md                  # Pure-architecture technical paper (math & design)
 ├── LICENSE                       # MIT + No Capture License (MITNC-1.1)
 └── README.md
 ```
