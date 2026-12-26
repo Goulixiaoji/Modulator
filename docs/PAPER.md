@@ -75,18 +75,18 @@ This prefix ordering satisfies an exact multi-resolution nesting property: **tru
 
 ```mermaid
 flowchart TD
-    X["Input Token Sequence x (B, N)"] --> EMB["Prefix-Sliceable Spectral Embedding E[:, :D_cut]"]
-    EMB --> L0["Initial 2D Spatio-Spectral Wavefield Z^(0) (B, N, D_cut)"]
+    X["Input Token Sequence x"] --> EMB["Prefix-Sliceable Spectral Embedding"]
+    EMB --> L0["Initial 2D Spatio-Spectral Wavefield Z0"]
 
-    subgraph BLK["ModulatorBlock × N_layers"]
+    subgraph BLK["ModulatorBlock x N_layers"]
         direction TB
-        C2D["1. Doubly Causal 3x3 Wavefront Conv<br/>CausalWavefrontConv2d(t, k)"]
-        N1["4. Per-Band Gated RMSNorm<br/>GatedBandRMSNorm"]
-        ATTN["2. Dispersive Multi-Band Attention<br/>DispersiveBandAttention (RoPE + γ_h)"]
-        ADD1(("+ Residual"))
-        N2["4. Per-Band Gated RMSNorm<br/>GatedBandRMSNorm"]
-        FFN["3. Wavelet Neural Operator FFN<br/>IDWT → SiLU(g) ⊙ u → DWT"]
-        ADD2(("+ Residual"))
+        C2D["1. CausalWavefrontConv2d - Doubly Causal 3x3 Conv"]
+        N1["4. GatedBandRMSNorm - Per-Band Norm"]
+        ATTN["2. DispersiveBandAttention - RoPE and Dispersion Slopes"]
+        ADD1(("Residual Add"))
+        N2["4. GatedBandRMSNorm - Per-Band Norm"]
+        FFN["3. WaveletOperatorFFN - IDWT, SwiGLU, DWT"]
+        ADD2(("Residual Add"))
 
         C2D --> N1 --> ATTN --> ADD1
         C2D --> ADD1
@@ -95,9 +95,9 @@ flowchart TD
     end
 
     L0 --> C2D
-    ADD2 --> FN["Final Per-Band Gated RMSNorm"]
-    FN --> HEAD["Tied Spectral Output Head Linear(·, E[:, :D_cut])"]
-    HEAD --> LOGITS["Next-Token Logits (B, N, |V|)"]
+    ADD2 --> FN["Final GatedBandRMSNorm"]
+    FN --> HEAD["Tied Spectral Output Projection"]
+    HEAD --> LOGITS["Next-Token Logits"]
 ```
 
 For any spectral retention ratio $r \in (0, 1]$, the active band count and active hidden width are resolved as:
@@ -217,7 +217,7 @@ Let $D = H b$ denote full hidden width, $N_L$ layer count, $M$ parallel operator
 
 | Component | Active Parameters at Ratio $r$ | Scaling Order | Notes |
 | :--- | :---: | :---: | :--- |
-| Tied Spectral Embedding / Head | $|\mathcal{V}| \cdot r D$ | $O(r)$ | Accesses only leading $r D$ columns |
+| Tied Spectral Embedding / Head | $\lvert\mathcal{V}\rvert \cdot r D$ | $O(r)$ | Accesses only leading $r D$ columns |
 | `CausalWavefrontConv2d` | $10 C_c + 1$ | $O(1)$ | Constant tiny footprint; $O(r N D)$ FLOPs |
 | `GatedBandRMSNorm` | $r D + r H$ | $O(r)$ | Isolated per band; $O(r N D)$ FLOPs |
 | `DispersiveBandAttention` | $4 r^2 D^2 + r H$ | **$O(r^2)$** | Projections and attention scores scale with $r$ |
