@@ -62,10 +62,12 @@ $$z = \big[\underbrace{a^{(0)}}_{G},\ \underbrace{d^{(1)}}_{G},\ \underbrace{d^{
 
 where $a^{(0)}$ denotes the coarsest scaling (DC) coefficients and $d^{(1)}, \dots, d^{(4)}$ denote detail coefficients from coarse to fine dyadic scales. Each inverse (IDWT) and forward (DWT) orthogonal butterfly step is given by:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 \text{IDWT Butterfly:}&\quad x_{2i} = \frac{a_i + d_i}{\sqrt{2}}, \qquad x_{2i+1} = \frac{a_i - d_i}{\sqrt{2}} \\
 \text{DWT Butterfly:}&\quad a_i = \frac{x_{2i} + x_{2i+1}}{\sqrt{2}}, \qquad d_i = \frac{x_{2i} - x_{2i+1}}{\sqrt{2}}
-\end{aligned}$$
+\end{aligned}
+$$
 
 This prefix ordering satisfies an exact multi-resolution nesting property: **truncating the finest half of the spectrum ($d^{(4)}$) at $50\%$ width leaves the leading $8G$ coefficients forming an exact 3-level Haar tree with zero index permutation.**
 
@@ -106,11 +108,13 @@ $$H_{\text{cut}} = \max\!\big(1,\ \mathrm{round}(H \cdot r)\big), \qquad D_{\tex
 
 Given an input wavefield $Z \in \mathbb{R}^{N \times D_{\text{cut}}}$ entering a `ModulatorBlock`, one layer executes three sequential stages:
 
-$$\begin{aligned}
+$$
+\begin{aligned}
 Z_1 &= \mathrm{CausalWavefrontConv2d}(Z) \\
 Z_2 &= Z_1 + \mathrm{DispersiveBandAttention}\!\big(\mathrm{GatedBandRMSNorm}_1(Z_1)\big) \\
 Z_{\text{out}} &= Z_2 + \mathrm{WaveletOperatorFFN}\!\big(\mathrm{GatedBandRMSNorm}_2(Z_2)\big)
-\end{aligned}$$
+\end{aligned}
+$$
 
 ---
 
@@ -144,10 +148,12 @@ $$\mathrm{CausalWavefrontConv2d}\!\big(\Pi_{D_{\text{cut}}}(Z)\big) \equiv \Pi_{
 
 $$\gamma_h = \mathrm{softplus}(\rho_h) = \ln\!\big(1 + e^{\rho_h}\big) > 0$$
 
-$$\mathrm{Score}_h(t, s) = \begin{cases}
+$$
+\mathrm{Score}_h(t, s) = \begin{cases}
 \dfrac{\mathrm{RoPE}(q_{t,h})^\top \mathrm{RoPE}(k_{s,h})}{\sqrt{b}} - \gamma_h \cdot (t - s), & s \le t \\[8pt]
 -\infty, & s > t
-\end{cases}$$
+\end{cases}
+$$
 
 Band outputs are concatenated and projected back through the prefix-sliced output matrix $W_O[:D_{\text{cut}}, :D_{\text{cut}}]$. The slope parameters $\rho_h$ are initialized via $\mathrm{softplus}^{-1}$ along a mild geometric log-space prior from low-frequency $\gamma_{\min}$ to high-frequency $\gamma_{\max}$, and are trained completely unconstrained thereafter so the network can freely adapt per-band receptive fields to language statistics.
 
