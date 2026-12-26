@@ -37,7 +37,9 @@ where $\{\phi_k(\xi)\}$ denotes an orthogonal basis ordered from coarse to fine 
 
 Extending this representation across discrete sequence positions $t \in \{1, 2, \dots, N\}$, a sentence $(w_1, w_2, \dots, w_N)$ weaves a two-dimensional wave surface over time and semantic space:
 
-$$\Psi(t, \xi) = f_{w_t}(\xi), \qquad t \in \{1, \dots, N\},\ \xi \in [0, 1]$$
+$$
+\Psi(t, \xi) = f_{w_t}(\xi), \qquad t \in \lbrace 1, \dots, N \rbrace,\ \xi \in [0, 1]
+$$
 
 In spectral coordinates, the hidden state tensor at layer $\ell$, $Z^{(\ell)} \in \mathbb{R}^{N \times D}$, represents the discretized spatio-spectral wavefield $\hat{\Psi}^{(\ell)}(t, k)$. Autoregressive generation thus acquires a direct geometric interpretation: **given the causal historical wave surface $\{\Psi(s, \xi)\}_{s \le t}$, successive neural wave operators propagate interference and dispersion across the surface, aggregating context onto the leading edge at time $t$ to extrapolate the next wavefront $\Psi(t + 1, \xi)$.**
 
@@ -58,7 +60,9 @@ Modulator imposes two aligned structural decompositions on hidden width $D$:
 - **Frequency-Band Partition (Attention & Normalization)**: $D = H \cdot b$, partitioning the spectral vector from low to high frequency into $H$ contiguous bands of width $b$.
 - **Parallel Haar Tree Partition (Wavelet Operator FFN)**: With decomposition depth $L = 4$ (tree width $2^L = 16$), $D$ is organized into $G = D / 16$ parallel 16-point 4-level orthogonal Haar trees. Coefficients are concatenated strictly coarse-to-fine:
 
-$$z = \big[\underbrace{a^{(0)}}_{G},\ \underbrace{d^{(1)}}_{G},\ \underbrace{d^{(2)}}_{2G},\ \underbrace{d^{(3)}}_{4G},\ \underbrace{d^{(4)}}_{8G}\big] \in \mathbb{R}^{16G}$$
+$$
+z = \big[\underbrace{a^{(0)}}_{G},\ \underbrace{d^{(1)}}_{G},\ \underbrace{d^{(2)}}_{2G},\ \underbrace{d^{(3)}}_{4G},\ \underbrace{d^{(4)}}_{8G}\big] \in \mathbb{R}^{16G}
+$$
 
 where $a^{(0)}$ denotes the coarsest scaling (DC) coefficients and $d^{(1)}, \dots, d^{(4)}$ denote detail coefficients from coarse to fine dyadic scales. Each inverse (IDWT) and forward (DWT) orthogonal butterfly step is given by:
 
@@ -124,7 +128,9 @@ $$
 
 **Formulation.** Treating $Z \in \mathbb{R}^{N \times D_{\text{cut}}}$ as a single-channel 2D field, we apply asymmetric left-and-bottom zero padding `(pad_left=2, pad_right=0, pad_top=2, pad_bottom=0)` along $(k, t)$, strictly restricting the $3 \times 3$ receptive field at every coordinate $(t, k)$ to the **lower-left doubly causal quadrant**:
 
-$$\mathcal{R}(t, k) = \big\{(t + \Delta t,\ k + \Delta k) \;\big|\; \Delta t \in \{-2, -1, 0\},\ \Delta k \in \{-2, -1, 0\}\big\}$$
+$$
+\mathcal{R}(t, k) = \big\lbrace (t + \Delta t,\ k + \Delta k) \;\big\vert\; \Delta t \in \lbrace -2, -1, 0 \rbrace,\ \Delta k \in \lbrace -2, -1, 0 \rbrace \big\rbrace
+$$
 
 A lightweight $C_c$-channel hidden expansion with `SiLU` activation is projected back into a residual update via a $1 \times 1$ fusion kernel:
 
@@ -211,7 +217,9 @@ While the architectural modules guarantee structural validity and zero normaliza
 2. **Stage 1 (Full-Spectrum Teacher Pretraining)**: Train at full spectral width $r = 1.0$ under standard autoregressive cross-entropy until the full-capacity teacher distribution $P_{\text{full}}(\cdot \mid x_{<t})$ converges.
 3. **Stage 2 (Weight-Shared Spectral Self-Distillation)**: At each optimization step, evaluate both the full-spectrum teacher pass and a randomly sampled prefix subnetwork $r \in \mathcal{R}_{\text{sub}} \subset (0, 1)$ on the exact same weights, minimizing:
 
-$$\mathcal{L}_{\text{Stage2}} = \mathcal{L}_{\text{CE}}\!\big(P_{\text{full}},\ y\big) + \lambda_{\text{CE}}\,\mathcal{L}_{\text{CE}}\!\big(P_r,\ y\big) + \lambda_{\text{KL}}\,D_{\text{KL}}\!\big(\mathrm{sg}(P_{\text{full}}) \;\|\; P_r\big)$$
+$$
+\mathcal{L}_{\text{Stage2}} = \mathcal{L}_{\text{CE}}\!\big(P_{\text{full}},\ y\big) + \lambda_{\text{CE}}\,\mathcal{L}_{\text{CE}}\!\big(P_r,\ y\big) + \lambda_{\text{KL}}\,D_{\text{KL}}\!\big(\mathrm{sg}(P_{\text{full}}) \;\Vert\; P_r\big)
+$$
 
 where $\mathrm{sg}(\cdot)$ denotes stop-gradient. Stage 2 concentrates primary predictive semantics into the low-frequency backbone while reserving high-frequency bands for residual refinement, enabling **zero-retraining elastic deployment** across multiple compute budgets.
 
